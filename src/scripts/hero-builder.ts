@@ -4,6 +4,7 @@
 import { priceLetters, discountPct, SIZE_MM } from '../builder/themes';
 import { encodeState, previewChars } from '../builder/previewState';
 import type { BuilderPreview } from '../builder/BuilderPreview';
+import { initialScene, mountSceneTrial } from '../builder/sceneTrial';
 
 const DEMO = [
   { name: 'LUCA', theme: 'rainbow' },
@@ -125,6 +126,7 @@ export function initHeroBuilder(): void {
   (async () => {
     try {
       const { BuilderPreview } = await import('../builder/BuilderPreview');
+      const scene = initialScene();
       stage.classList.add('is-loading');
       preview = new BuilderPreview(canvas, {
         name: demo ? '' : name, // the demo types the first name in
@@ -135,9 +137,11 @@ export function initHeroBuilder(): void {
         viewMode: 'showcase',
         entrance: 'drop',
         minFrameWidth: 520, // about four letters
+        scene,
       }, {
         onReady: () => stage.classList.replace('is-loading', 'is-3d'),
       });
+      mountSceneTrial(stage, scene, (s) => preview?.setProps({ scene: s }));
       if (demo) {
         name = '';
         input.value = '';

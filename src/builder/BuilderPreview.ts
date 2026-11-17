@@ -25,6 +25,7 @@ import { buildPieceGeometry, createPieceMaterial, placePieces, studGrid, rowY } 
 import { themeColor, type LetterSize } from './themes';
 import { previewChars } from './previewState';
 import { MODEL_SETS, createDracoLoader } from './models';
+import { buildSceneSurface, SCENE_BACKDROP, type SceneKind } from './scenes';
 
 export type ViewMode = 'hero' | 'top' | 'side' | 'showcase'; // showcase: home page hero, steeper than 'hero'
 
@@ -40,6 +41,8 @@ export interface BuilderPreviewProps {
   entrance?: 'rise' | 'drop';
   /** Frame at least this wide (mm), so one or two letters don't fill the whole stage. */
   minFrameWidth?: number;
+  /** What the letters sit on: the CSS stage ('plain'), a wooden table or a brick baseplate. */
+  scene?: SceneKind;
   /** Tap on the preview: letter index (-1 = missed every letter), canvas-relative CSS px. */
   onLetterClick?: (index: number, x: number, y: number) => void;
 }
@@ -142,6 +145,8 @@ export class BuilderPreview {
   private dotsKey = '';
   private dotsPop: { start: number } | null = null;
   protected layoutBox = new THREE.Box3();
+  private shadowGround: THREE.Mesh | null = null;
+  private surface: THREE.Mesh | null = null;
   protected buildToken = 0;
   protected building: Promise<void> = Promise.resolve();
   protected shown = false; // first real letters drawn
@@ -190,6 +195,7 @@ export class BuilderPreview {
     r.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.buildLights();
+    this.applyScene();
     this.scene.add(this.nameGroup);
     this.nameGroup.rotation.x = -Math.PI / 2;
 
@@ -226,6 +232,10 @@ export class BuilderPreview {
     } else if ((next.name !== undefined && next.name !== prev.name) || (next.size && next.size !== prev.size)) {
       this.manifest = Promise.resolve(MODEL_SETS[this.props.size].manifest as Manifest);
       this.building = this.rebuild();
+    } else if (next.scene !== undefined && next.scene !== prev.scene) {
+      this.applyScene();
+      this.frameCamera();
+      this.requestRender();
     } else if (next.viewMode && next.viewMode !== prev.viewMode) {
       this.frameCamera(true);
       this.requestRender();
@@ -367,11 +377,26 @@ export class BuilderPreview {
     this.scene.add(rim);
 
     // Letters lie on y=0 (back face down); ground sits just under them
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: 0.22 }));
+    const ground = (this.shadowGround = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: 0.22 })));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -2;
     ground.receiveShadow = true;
     this.scene.add(ground);
+  }
+
+  /** Swap the surface under the letters; fog fades its far edge into the stage backdrop. */
+  private applyScene(): void {
+    const kind = this.props.scene ?? 'plain';
+    if (this.surface) {
+      this.scene.remove(this.surface);
+      (this.surface.material as THREE.MeshStandardMaterial).map?.dispose();
+      (this.surface.material as THREE.Material).dispose();
+      this.surface.geometry.dispose();
+    }
+    this.surface = buildSceneSurface(kind, this.renderer);
+    if (this.surface) this.scene.add(this.surface);
+    if (this.shadowGround) this.shadowGround.visible = !this.surface;
+    this.scene.fog = this.surface ? new THREE.Fog(SCENE_BACKDROP[kind], 1000, 3000) : null;
   }
 
   protected loadGeometry(char: string): Promise<Glyph> {
@@ -669,6 +694,10 @@ export class BuilderPreview {
     // Long names put the camera well past the spec's 2000mm far plane
     this.camera.far = Math.max(2000, fittedDist * ZOOM_MAX + maxDim * 2);
     this.camera.updateProjectionMatrix();
+    if (this.scene.fog instanceof THREE.Fog) {
+      this.scene.fog.near = fittedDist * 1.4;
+      this.scene.fog.far = Math.min(this.camera.far * 0.95, fittedDist * 3.2);
+    }
 
     if (animate && !this.reduceMotion) {
       this.tween = {
