@@ -1,0 +1,65 @@
+---
+// Home page hero: the 3D builder itself. Type a name and the letters drop onto the
+// shelf brick by brick; "Make it mine" carries the name and theme into /builder.
+import { THEMES } from '../builder/themes';
+
+const themeKeys = ['rainbow', 'irish', 'pastel', 'classic'] as const;
+---
+
+<section class="hb" aria-labelledby="hb-title" data-hero-builder>
+  <div class="hb__stage" data-hb-stage>
+    <img class="hb__fallback" src="/products/hero-thomas-clean.png" alt="" loading="eager" fetchpriority="high" decoding="async" />
+    <canvas class="hb__canvas" data-hb-canvas aria-label="3D preview of the name in brick letters. Drag to rotate."></canvas>
+    <div class="hb__skel" data-hb-skel aria-hidden="true">LUCA</div>
+    <div class="stage-mark hb__mark" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="3" y="3" width="42" height="42" rx="13"/><g><circle cx="17" cy="17" r="5.4"/><circle cx="31" cy="17" r="5.4"/><circle cx="17" cy="31" r="5.4"/><circle cx="31" cy="31" r="5.4"/></g></svg><span>TógBlocks</span></div>
+    <p class="hb__hint" data-hb-hint aria-hidden="true">Drag to spin it</p>
+  </div>
+
+  <div class="hb__panel">
+    <div class="hero-studs" aria-hidden="true"></div>
+    <div class="hb__content">
+      <span class="hb__eyebrow"><span class="hb__eyebrow-long">Personalised brick letters · </span>Made in Ireland 🇮🇪</span>
+      <h1 id="hb-title">Type their name.<br /><em class="accent">Watch it build.</em></h1>
+
+      <form class="hb__form" action="/builder" data-hb-form>
+        <label class="hb__label" for="hb-name">Their name</label>
+        <div class="hb__field">
+          <input class="hb__input" id="hb-name" name="name" type="text" inputmode="text" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="LUCA" data-hb-input />
+          <svg class="hb__caret" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="hb__themes" role="radiogroup" aria-label="Colours">
+          {themeKeys.map((k, i) => (
+            <button type="button" class="hb__theme" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-hb-theme={k}>
+              <span class="hb__swatch" aria-hidden="true">
+                {THEMES[k].swatch.slice(0, 4).map((c) => <i style={`background:${c}`}></i>)}
+              </span>
+              {THEMES[k].label}
+            </button>
+          ))}
+        </div>
+
+        <p class="hb__price" data-hb-price aria-live="polite">&nbsp;</p>
+
+        <div class="hb__ctas">
+          <button class="btn btn--cta btn--lg" type="submit" data-hb-go>
+            Make it mine
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <a class="hb__alt" href="/products">or browse all products</a>
+        </div>
+      </form>
+    </div>
+    <div class="hero-studs" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  import { initHeroBuilder } from '../scripts/hero-builder';
+  initHeroBuilder();
+</script>

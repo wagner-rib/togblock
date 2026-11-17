@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ReviewGrid from '../components/ReviewGrid.astro';
+import HeroBuilder from '../components/HeroBuilder.astro';
 import { getApprovedReviews } from '../lib/reviews';
 
 // FIX-03: only bring reviews back once there are at least 6 real ones with photos.
@@ -10,12 +11,12 @@ const photoReviews = await getApprovedReviews({ photosOnly: true, limit: 9 }).ca
 const showReviews  = photoReviews.length >= MIN_HOMEPAGE_REVIEWS;
 
 const sliderCards = [
-  { img: '/products/luca-letters.jpg', alt: 'Rainbow LUCA 3D brick letters', cat: 'Brick Letters', name: 'Name Letters', price: 'from €7', href: '/products/brick-letters', badge: 'Best Seller' },
-  { img: '/products/finn-letters.jpg', alt: 'Blue FINN letters in a nursery', cat: 'Brick Letters', name: 'Nursery Names', price: 'from €7', href: '/products/brick-letters', badge: null },
-  { img: '/products/charlie-sign.jpg', alt: 'Charlie door sign on red baseplate', cat: 'Door Sign', name: 'Door / Room Sign', price: 'from €12', href: '/products/door-sign', badge: 'New' },
-  { img: '/products/robert-letters.jpg', alt: 'Rainbow ROBERT brick letters', cat: 'Brick Letters', name: 'Rainbow Letters', price: 'from €7', href: '/products/brick-letters', badge: null },
-  { img: '/products/luca-letters.jpg', alt: 'Gift-ready brick name letters', cat: 'Brick Letters', name: 'Gift Ready', price: 'from €7', href: '/products/brick-letters', badge: null },
-  { img: '/products/charlie-sign.jpg', alt: 'Personalised door sign', cat: 'Door Sign', name: 'Personalised Sign', price: 'from €12', href: '/products/door-sign', badge: null },
+  { img: '/products/luca-letters.jpg', alt: 'Rainbow LUCA 3D brick letters', cat: 'Brick Letters', name: 'Name Letters', price: 'from €7.99', href: '/products/brick-letters', badge: 'Best Seller' },
+  { img: '/products/finn-letters.jpg', alt: 'Blue FINN letters in a nursery', cat: 'Brick Letters', name: 'Nursery Names', price: 'from €7.99', href: '/products/brick-letters', badge: null },
+  { img: '/products/charlie-sign.jpg', alt: 'Charlie door sign on red baseplate', cat: 'Door Sign', name: 'Door / Room Sign', price: 'from €29', href: '/products/door-sign', badge: 'New' },
+  { img: '/products/robert-letters.jpg', alt: 'Rainbow ROBERT brick letters', cat: 'Brick Letters', name: 'Rainbow Letters', price: 'from €7.99', href: '/products/brick-letters', badge: null },
+  { img: '/products/luca-letters.jpg', alt: 'Gift-ready brick name letters', cat: 'Brick Letters', name: 'Gift Ready', price: 'from €7.99', href: '/products/brick-letters', badge: null },
+  { img: '/products/charlie-sign.jpg', alt: 'Personalised door sign', cat: 'Door Sign', name: 'Personalised Sign', price: 'from €29', href: '/products/door-sign', badge: null },
 ];
 // Duplicate for seamless loop
 const allCards = [...sliderCards, ...sliderCards];
@@ -29,39 +30,7 @@ const allCards = [...sliderCards, ...sliderCards];
 >
 
   <!-- ═══════════════════════════════════════════════ HERO ═══ -->
-  <section class="home-hero" aria-label="Hero">
-
-    <!-- Left: product photo -->
-    <div class="home-hero__visual">
-      <div class="home-hero__slides" aria-hidden="true" data-hero-slides>
-        <div class="hero-slide is-active">
-          <img src="/products/hero-thomas-clean.png" alt="" loading="eager" fetchpriority="high" decoding="async"/>
-        </div>
-      </div>
-    </div>
-
-    <!-- Right: branded content panel -->
-    <div class="home-hero__panel">
-      <div class="hero-studs" aria-hidden="true"></div>
-      <div class="home-hero__content">
-        <h1>Build names they'll love <em class="accent">forever</em></h1>
-        <p class="home-hero__sub">
-          Personalised 3D brick letters &amp; door signs — 3D&nbsp;printed in Ireland, compatible with LEGO®.
-        </p>
-        <div class="home-hero__ctas">
-          <a class="btn btn--cta btn--lg" href="/products">Shop all products</a>
-          <a class="btn btn--white-outline btn--lg" href="/builder">
-            Start building
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </a>
-        </div>
-      </div>
-      <div class="hero-studs" aria-hidden="true"></div>
-    </div>
-
-  </section>
+  <HeroBuilder />
 
 
   <!-- ═══════════════════════════ FEATURE SPLIT — LETTERS ═══ -->
@@ -88,9 +57,9 @@ const allCards = [...sliderCards, ...sliderCards];
           <p class="product-subtitle">A keepsake they'll still love at&nbsp;18</p>
           <p>Chunky 3D letters built from genuine compatible bricks — every stud perfect, every colour exactly as you designed it in the builder.</p>
           <ul class="feature-list">
-            <li><span class="icon" aria-hidden="true">✓</span> Snaps onto any standard baseplate</li>
-            <li><span class="icon" aria-hidden="true">🎨</span> 5 colour themes + per-letter recolour</li>
-            <li><span class="icon" aria-hidden="true">📐</span> One perfect size — desktop display &amp; shelf ready</li>
+            <li><span class="icon" aria-hidden="true">✓</span> Real studs on top for bricks &amp; minifigures</li>
+            <li><span class="icon" aria-hidden="true">🎨</span> 13 colours, 4 themes, recolour any letter</li>
+            <li><span class="icon" aria-hidden="true">📐</span> Two sizes: Standard 14cm or Premium 18cm</li>
             <li><span class="icon" aria-hidden="true">🇮🇪</span> 3D printed in Ireland, ships in 3 days</li>
           </ul>
           <a class="btn btn--cta btn--lg" href="/products/brick-letters">
@@ -151,7 +120,7 @@ const allCards = [...sliderCards, ...sliderCards];
       </div>
       <div class="how-steps">
         {[
-          { icon: '⌨️', title: 'Type the name', body: 'Up to 14 letters. A baby\'s name, a nickname, "BOSS" — whatever you fancy.', delay: '1' },
+          { icon: '⌨️', title: 'Type the name', body: 'Up to 12 letters. A baby\'s name, a nickname, "BOSS" — whatever you fancy.', delay: '1' },
           { icon: '🎨', title: 'Pick your colours', body: 'Choose a theme or tap any single letter to recolour just that one.', delay: '2' },
           { icon: '📦', title: 'We build & post it', body: '3D printed in Ireland, quality-checked, boxed and sent to your door.', delay: '3' },
         ].map((step, i) => (

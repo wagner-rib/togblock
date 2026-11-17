@@ -26,7 +26,7 @@ import { themeColor, type LetterSize } from './themes';
 import { previewChars } from './previewState';
 import { MODEL_SETS, createDracoLoader } from './models';
 
-export type ViewMode = 'hero' | 'top' | 'side';
+export type ViewMode = 'hero' | 'top' | 'side' | 'showcase'; // showcase: home page hero, steeper than 'hero'
 
 export interface BuilderPreviewProps {
   name: string;
@@ -36,6 +36,10 @@ export interface BuilderPreviewProps {
   letterColours: Record<number, string>; // per-index hex overrides
   dots?: boolean;                        // "Decorative Dots" add-on: show the pack's 10 LEGO pieces
   viewMode: ViewMode;
+  /** How new letters arrive: 'rise' fades them up into place (builder), 'drop' snaps them down from above (home page). */
+  entrance?: 'rise' | 'drop';
+  /** Frame at least this wide (mm), so one or two letters don't fill the whole stage. */
+  minFrameWidth?: number;
   /** Tap on the preview: letter index (-1 = missed every letter), canvas-relative CSS px. */
   onLetterClick?: (index: number, x: number, y: number) => void;
 }
@@ -84,6 +88,9 @@ const SLIDE_MS = 300;         // existing letters gliding to a new layout
 const APPEAR_MS = 150;        // a letter fading up into place…
 const APPEAR_STAGGER_MS = 50; // …each new letter this much after the previous one
 const APPEAR_RISE_MM = 6;
+const DROP_MS = 620;          // 'drop' entrance: a letter falls onto the shelf and bounces…
+const DROP_STAGGER_MS = 110;  // …one after another, like bricks being placed
+const DROP_HEIGHT_MM = 70;
 const TINT_MS = 200;          // colour changes blend rather than snap
 const DOT_POP_MS = 280;       // decorative pieces pop on…
 const DOT_STAGGER_MS = 55;    // …one after another
@@ -102,6 +109,13 @@ const SHADOW_MIN_HALF = 400;  // mm; shadow frustum grows past this for long nam
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeOutBack = (t: number) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
+const easeOutBounce = (t: number) => {
+  const n = 7.5625, d = 2.75;
+  if (t < 1 / d) return n * t * t;
+  if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75;
+  if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375;
+  return n * (t -= 2.625 / d) * t + 0.984375;
+};
 const progress = (start: number, ms: number, now: number) => THREE.MathUtils.clamp((now - start) / ms, 0, 1);
 
 export class BuilderPreview {
@@ -425,7 +439,7 @@ export class BuilderPreview {
       slot.group.position.x = x;
       this.nameGroup.add(slot.group);
       const glyph = this.loaded.get(`${slot.size}:${slot.char}`);
-      const delay = stagger++ * APPEAR_STAGGER_MS;
+      const delay = stagger++ * this.appearStagger;
       if (glyph) {
         this.fillSlot(slot, glyph, manifest, now + delay);
       } else {
@@ -456,10 +470,14 @@ export class BuilderPreview {
       if (token !== this.buildToken) return;
       // Start the fade-in cascade now, not before a possibly slow compile
       const t = performance.now();
-      this.slots.forEach((s, i) => { if (s.appear) s.appear.start = t + i * APPEAR_STAGGER_MS; });
+      this.slots.forEach((s, i) => { if (s.appear) s.appear.start = t + i * this.appearStagger; });
       this.scheduleEnvironment();
     }
     this.requestRender();
+  }
+
+  private get appearStagger(): number {
+    return this.props.entrance === 'drop' ? DROP_STAGGER_MS : APPEAR_STAGGER_MS;
   }
 
   private createSlot(char: string, index: number): Slot {
@@ -603,8 +621,10 @@ export class BuilderPreview {
 
   /** Point the camera at the name for the current view; eases over 300ms when animate is set. */
   protected frameCamera(animate = false, direction?: THREE.Vector3, margin = FRAME_MARGIN): void {
-    const box = this.layoutBox; // target layout, not mid-slide positions
-    if (box.isEmpty()) return;
+    if (this.layoutBox.isEmpty()) return;
+    const box = this.layoutBox.clone(); // target layout, not mid-slide positions
+    const grow = ((this.props.minFrameWidth ?? 0) - (box.max.x - box.min.x)) / 2;
+    if (grow > 0) { box.min.x -= grow; box.max.x += grow; }
 
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
@@ -621,6 +641,7 @@ export class BuilderPreview {
       hero: new THREE.Vector3(0, 0.55, 1.1),
       top: new THREE.Vector3(0, 1, 0.001),
       side: new THREE.Vector3(1.1, 0.02, 0.01),
+      showcase: new THREE.Vector3(0, 1, 0.75),
     }[this.props.viewMode]).normalize();
 
     // Refine by projecting the layout's corners: in perspective the near edge of a flat name
@@ -761,9 +782,12 @@ export class BuilderPreview {
         moving = true;
       }
       if (slot.appear && slot.material) {
-        const k = progress(slot.appear.start, APPEAR_MS, now);
-        slot.material.opacity = k;
-        slot.group.position.z = -APPEAR_RISE_MM * (1 - easeOutBack(k)); // rises, overshoots a hair, settles
+        const drop = this.props.entrance === 'drop';
+        const k = progress(slot.appear.start, drop ? DROP_MS : APPEAR_MS, now);
+        slot.material.opacity = drop ? Math.min(1, k * 4) : k;
+        slot.group.position.z = drop
+          ? DROP_HEIGHT_MM * (1 - easeOutBounce(k)) // falls onto the shelf, bounces, lands
+          : -APPEAR_RISE_MM * (1 - easeOutBack(k)); // rises, overshoots a hair, settles
         if (k === 1) {
           slot.appear = null;
           slot.group.position.z = 0;
