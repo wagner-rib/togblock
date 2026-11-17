@@ -1,9 +1,9 @@
 ---
 // Home page hero: the 3D builder itself. Type a name and the letters drop onto the
 // shelf brick by brick; "Make it mine" carries the name and theme into /builder.
-import { THEMES } from '../builder/themes';
+import { THEMES, COLOURS, ADDON_PRICES } from '../builder/themes';
 
-const themeKeys = ['rainbow', 'irish', 'pastel', 'classic'] as const;
+const themeKeys = ['rainbow', 'irish', 'pastel', 'classic', 'one'] as const;
 ---
 
 <section class="hb" aria-labelledby="hb-title" data-hero-builder>
@@ -35,12 +35,26 @@ const themeKeys = ['rainbow', 'irish', 'pastel', 'classic'] as const;
           {themeKeys.map((k, i) => (
             <button type="button" class="hb__theme" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-hb-theme={k}>
               <span class="hb__swatch" aria-hidden="true">
-                {THEMES[k].swatch.slice(0, 4).map((c) => <i style={`background:${c}`}></i>)}
+                {k === 'one'
+                  ? <i class="hb__one-chip" data-hb-one-chip style={`background:${COLOURS.blue.hex}`}></i>
+                  : THEMES[k].swatch.slice(0, 4).map((c) => <i style={`background:${c}`}></i>)}
               </span>
               {THEMES[k].label}
             </button>
           ))}
         </div>
+
+        <div class="hb__colours" role="radiogroup" aria-label="Letter colour" data-hb-colours hidden>
+          {Object.values(COLOURS).map((c) => (
+            <button type="button" class="hb__colour" role="radio" aria-checked={c.hex === COLOURS.blue.hex ? 'true' : 'false'}
+                    aria-label={c.label} title={c.label} data-hb-colour={c.hex} style={`--c:${c.hex}`}></button>
+          ))}
+        </div>
+
+        <button type="button" class="hb__dots" role="switch" aria-checked="false" data-hb-dots>
+          <span class="hb__switch" aria-hidden="true"></span>
+          <span><strong>Add Decorative Dots</strong> +€{ADDON_PRICES.dots}<small>10 snap-on brick pieces · Ages 3+</small></span>
+        </button>
 
         <p class="hb__price" data-hb-price aria-live="polite">&nbsp;</p>
 

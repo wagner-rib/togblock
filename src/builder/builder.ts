@@ -660,6 +660,11 @@ export class NameBuilder {
     this.state.overrides = s.letterColours;
     this.markOne(s.oneColour);
     if (s.theme !== this.state.theme) this.setTheme(s.theme, true);
+    // The home page hero can hand over the Decorative Dots choice too (&dots=1)
+    if (new URLSearchParams(location.hash.slice(1)).get('dots') === '1') {
+      this.state.addons.dots = true;
+      this.el.extrasCards.find((c) => c.dataset.extraBtn === 'dots')?.setAttribute('aria-pressed', 'true');
+    }
   }
 
   /** PNG of the design for the order (3D-FIX-08); undefined if 3D isn't available. */
