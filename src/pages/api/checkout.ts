@@ -102,8 +102,9 @@ export const POST: APIRoute = async ({ request }) => {
         customer_email: email,
       },
       receipt_email: email,
-      // Card, Revolut Pay, Apple/Google Pay…: whatever is switched on in the Stripe Dashboard
-      automatic_payment_methods: { enabled: true },
+      // Card (incl. Apple Pay / Google Pay wallets) and Revolut Pay only, whatever else is
+      // on in the Stripe Dashboard. Keep in step with paymentMethodTypes in checkout.astro.
+      payment_method_types: ['card', 'revolut_pay'],
     });
 
     // Store Stripe PI id on order

@@ -832,6 +832,7 @@ function refreshPayment(country) {
       mode: 'payment',
       currency: 'eur',
       amount,
+      paymentMethodTypes: ['card', 'revolut_pay'], // same list as /api/checkout
       appearance: { theme: 'stripe', variables: { colorPrimary: '#1D4ED8', borderRadius: '10px' } },
     });
     paymentElement = elements.create('payment', { layout: 'tabs' });
