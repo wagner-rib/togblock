@@ -1,14 +1,32 @@
 import type { CartItem } from './types';
 import { track } from '../scripts/track';
+import { priceLetters, addonCost, SIZE_LABELS, SIZE_MM } from './themes';
 
 const CART_KEY = 'togblocks_cart';
 
 export function loadCart(): CartItem[] {
   try {
-    return (JSON.parse(localStorage.getItem(CART_KEY) ?? 'null') as CartItem[]) || [];
+    const items = (JSON.parse(localStorage.getItem(CART_KEY) ?? 'null') as CartItem[]) || [];
+    if (upgradeRetiredSizes(items)) localStorage.setItem(CART_KEY, JSON.stringify(items));
+    return items;
   } catch {
     return [];
   }
+}
+
+/** Small letters were retired; a name saved in Small moves up to Standard at the
+ *  Standard price, and the basket line says so (the server would refuse 'small'). */
+function upgradeRetiredSizes(items: CartItem[]): boolean {
+  let changed = false;
+  for (const i of items) {
+    if (i.type !== 'custom-name' || (i.size as string | undefined) !== 'small') continue;
+    i.size = 'standard';
+    i.sizeLabel = `${SIZE_LABELS.standard} (${SIZE_MM.standard}cm) · upgraded from Small`;
+    const addons = { dots: !!i.addons?.dots, giftBox: !!i.addons?.giftBox };
+    i.price = Math.round((priceLetters(i.name.length, 'standard') + addonCost(addons)) * 100) / 100;
+    changed = true;
+  }
+  return changed;
 }
 
 export function saveCart(items: CartItem[]): void {

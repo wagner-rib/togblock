@@ -96,7 +96,7 @@ export function showToast(payload: CartItem): void {
     </div>
     <div class="t-body">
       <div class="t-title">Added to your basket</div>
-      <div class="t-sub">${payload.name ? `"${payload.name}" · ${payload.sizeLabel} · €${payload.price}` : `€${payload.price}`} — <a class="t-link" href="/cart">View basket</a></div>
+      <div class="t-sub">${payload.name ? `"${payload.name}" · ${payload.sizeLabel} · €${Number(payload.price).toFixed(2)}` : `€${Number(payload.price).toFixed(2)}`} — <a class="t-link" href="/cart">View basket</a></div>
     </div>
     <button class="t-close" aria-label="Dismiss">✕</button>`;
   region.appendChild(t);
@@ -209,7 +209,7 @@ function renderCart(): void {
       <div class="ci-body">
         <div class="ci-row1">
           <h3 class="ci-name">"${item.name}"</h3>
-          <span class="ci-price">€${item.price * (item.qty || 1)}</span>
+          <span class="ci-price">€${(item.price * (item.qty || 1)).toFixed(2)}</span>
         </div>
         <div class="ci-meta">
           ${item.sizeLabel ? `<span>${item.sizeLabel}</span>` : ''}

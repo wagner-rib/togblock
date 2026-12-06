@@ -641,7 +641,8 @@ let elements = null;
 let paymentElement = null;
 
 function loadCart() {
-  try { cart = JSON.parse(localStorage.getItem('togblocks_cart') || '[]'); } catch { cart = []; }
+  // TogCart.load (site.ts) also upgrades retired sizes; fall back to raw storage
+  try { cart = window.TogCart ? window.TogCart.load() : JSON.parse(localStorage.getItem('togblocks_cart') || '[]'); } catch { cart = []; }
 }
 
 function renderSummary(country) {
@@ -731,7 +732,7 @@ function renderSummary(country) {
           <span class="co-item-name">${item.name || '(name)'}</span>
           <span class="co-item-price">${formatCents(eurosToCents(item.price ?? 0) * (item.qty || 1))}</span>
         </div>
-        <div class="co-item-type">${isDoorSign(item) ? 'Door Sign' : 'Brick Letters'} &nbsp;·&nbsp; €${item.price ?? 0} each</div>
+        <div class="co-item-type">${isDoorSign(item) ? 'Door Sign' : 'Brick Letters'} &nbsp;·&nbsp; €${Number(item.price ?? 0).toFixed(2)} each</div>
         ${item.addons?.dots || item.addons?.giftBox ? `<div class="co-item-addons">
           ${item.addons?.dots ? '<span class="co-item-addon">🔵 Decorative Dots · 10 snap-on brick pieces · Ages 3+, small parts · <strong>+€3</strong></span>' : ''}
           ${item.addons?.giftBox ? '<span class="co-item-addon">🎁 Premium Gift Box · Gift-ready packaging · <strong>+€4.95</strong></span>' : ''}

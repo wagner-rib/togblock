@@ -541,7 +541,7 @@ export class NameBuilder {
       brickSizePx: this.state.cell,
       letters: colours,
       brickCount: this.brickCount(),
-      price: this.price() + this.addonCost(),
+      price: Math.round((this.price() + this.addonCost()) * 100) / 100,
       currency: 'EUR',
       qty: 1,
       createdAt: new Date().toISOString(),
