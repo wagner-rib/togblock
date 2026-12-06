@@ -890,6 +890,11 @@ function initCheckout() {
   });
 
   const showError = (msg) => { errorEl.textContent = msg; errorEl.hidden = false; };
+  if (new URLSearchParams(location.search).get('payment') === 'failed') {
+    showError("Your payment didn't go through, so nothing was charged. Your basket is still here: try again or pick another way to pay.");
+    history.replaceState(null, '', location.pathname);
+    requestAnimationFrame(() => errorEl.scrollIntoView({ block: 'center' }));
+  }
   const busy = (on) => {
     submitBtn.disabled = on;
     label.textContent = on ? 'Processing…' : 'Pay now';

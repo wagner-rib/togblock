@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { getTokenFromRequest, getSession, verifyOrderAccessKey } from '../../lib/auth';
 import { describeOptions, type ItemOptions } from '../../lib/pricing';
 import { query } from '../../lib/db';
+import { getStripe } from '../../lib/stripe';
 
 const { id } = Astro.params;
 const orderId = Number(id);
@@ -11,14 +12,14 @@ if (!orderId || isNaN(orderId)) return Astro.redirect('/');
 
 const token = getTokenFromRequest(Astro.request);
 const user  = token ? await getSession(token) : null;
-const success = Astro.url.searchParams.get('success') === '1';
+const cameFromPayment = Astro.url.searchParams.get('success') === '1';
 
 // Fetch order
 const orderRes = await query<{
   id: number; status: string; subtotal: number; shipping_cost: number; total: number;
-  guest_email: string | null; created_at: Date; user_id: number | null;
+  guest_email: string | null; created_at: Date; user_id: number | null; stripe_pi_id: string | null;
 }>(
-  'SELECT id, status, subtotal, shipping_cost, total, guest_email, created_at, user_id FROM orders WHERE id = $1',
+  'SELECT id, status, subtotal, shipping_cost, total, guest_email, created_at, user_id, stripe_pi_id FROM orders WHERE id = $1',
   [orderId]
 );
 
@@ -35,6 +36,24 @@ if (!canView) {
   return user
     ? new Response('Order not found.', { status: 404 })
     : Astro.redirect(`/login?returnTo=${encodeURIComponent(`/orders/${orderId}`)}`);
+}
+
+// Back from Stripe: the link alone proves nothing (a rejected Revolut Pay or failed
+// 3-D Secure lands here too), so ask Stripe how the payment actually went.
+let success = false;
+let piStatus: string | null = null;
+if (cameFromPayment) {
+  if (order.status === 'paid') {
+    success = true;
+  } else if (order.stripe_pi_id) {
+    try {
+      piStatus = (await getStripe().paymentIntents.retrieve(order.stripe_pi_id)).status;
+    } catch (err) {
+      console.error('Order page: could not check payment', orderId, err);
+    }
+    if (piStatus === 'succeeded' || piStatus === 'processing') success = true;
+    else if (piStatus) return Astro.redirect('/checkout?payment=failed');
+  }
 }
 
 // Items
@@ -62,8 +81,8 @@ function formatPrice(cents: number) {
 }
 
 const orderRef = `#TB${String(order.id).padStart(5, '0')}`;
-// Trust ?success=1 from Stripe's redirect — webhook updates DB asynchronously
-const isPaid   = order.status === 'paid' || success;
+// Paid per the webhook, or per Stripe itself when the customer has just come back (see above)
+const isPaid   = order.status === 'paid' || piStatus === 'succeeded';
 
 // FIX-05: Purchase event payload (fired once per order, only after Stripe's success redirect)
 const purchase = success ? {
