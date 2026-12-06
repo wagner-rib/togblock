@@ -14,7 +14,7 @@ export function getStripe(): Stripe {
 export type ShippingCountry = 'IE' | 'GB' | 'EU' | 'US' | 'OTHER';
 
 export function shippingCost(country: ShippingCountry, subtotalCents: number): number {
-  if (country === 'IE' && subtotalCents >= 4000) return 0;
+  if (country === 'IE' && subtotalCents >= 3500) return 0;
   if (country === 'IE') return 495;
   if (country === 'GB') return 495;
   if (country === 'EU') return 495;

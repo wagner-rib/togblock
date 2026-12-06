@@ -559,7 +559,7 @@ function classifyCountry(iso) {
 
 function calcShipping(country, subtotalCents) {
   const region = classifyCountry(country);
-  if (region === 'IE' && subtotalCents >= 4000) return 0; // keep in step with shippingCost() in lib/stripe.ts
+  if (region === 'IE' && subtotalCents >= 3500) return 0; // keep in step with shippingCost() in lib/stripe.ts
   return shippingRates[region] ?? 0;
 }
 
@@ -743,7 +743,7 @@ function renderSummary(country) {
   if (country && shipping !== null) {
     const region = classifyCountry(country);
     badgeTxt.textContent = shipping === 0
-      ? 'Free shipping on Irish orders over €40!'
+      ? 'Free shipping on Irish orders over €35!'
       : `Shipping: ${formatCents(shipping)} · ${shippingLabel[region] || ''}`;
     badge.hidden = false;
   } else {

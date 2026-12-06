@@ -8,7 +8,7 @@ export const BUSINESS = {
   region: 'Co. Kildare, Ireland',
   email: 'togblocks@outlook.com',
   website: 'https://togblocks.com',
-  lastUpdated: '24 October 2026',
+  lastUpdated: '6 December 2026',
 };
 
 /** "TógBlocks (Jane Doe), 1 Main St, …" when known, else trading name + region. */
