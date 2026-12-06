@@ -389,6 +389,7 @@ export class DoorSignBuilder {
       this.preview = new SignPreview(q<HTMLCanvasElement>('[data-sb-canvas]', this.host), {
         text: this.state.text, plateColour: this.state.plateColour, textColour: this.state.textColour,
         viewMode: this.viewMode,
+        scene: 'baseplate',
       }, {
         onReady: () => {
           stage.classList.replace('is-3d-loading', 'is-3d');
