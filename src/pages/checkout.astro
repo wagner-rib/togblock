@@ -465,6 +465,10 @@ const countries = [
   margin-top: 4px;
 }
 
+</style>
+
+<style is:global>
+/* The summary rows are drawn by script (innerHTML), which Astro's scoped styles never reach */
 /* ── CART ITEM CARD ───────────────────────────────────────── */
 .co-item {
   background: var(--white);
@@ -509,20 +513,20 @@ const countries = [
 }
 .co-item-price {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
   font-size: var(--fs-sm);
-  color: var(--ink);
+  color: var(--green-deep);
   flex-shrink: 0;
 }
 .co-item-type {
-  font-size: 11px;
-  color: var(--ink-40);
+  font-size: var(--fs-xs);
+  color: var(--ink-60);
   margin-bottom: 10px;
 }
 
 /* Add-ons in order summary */
 .co-item-addons { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-.co-item-addon  { font-size: 11px; color: var(--ink-60); background: var(--offwhite); border-radius: var(--radius-sm); padding: 4px 8px; display: block; }
+.co-item-addon  { font-size: var(--fs-xs); color: var(--ink-60); background: var(--offwhite); border-radius: var(--radius-sm); padding: 4px 8px; display: block; }
 .co-item-addon strong { color: var(--green-deep); }
 
 /* Controls row */
@@ -531,57 +535,6 @@ const countries = [
   align-items: center;
   justify-content: space-between;
 }
-.co-qty-pill {
-  display: inline-flex;
-  align-items: center;
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--offwhite);
-}
-.co-qty-btn {
-  width: 30px; height: 28px;
-  border: none;
-  background: transparent;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background .15s;
-  padding: 0;
-}
-.co-qty-btn:hover { background: var(--line); }
-.co-qty-val {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--ink);
-  min-width: 26px;
-  text-align: center;
-  border-left: 1.5px solid var(--line);
-  border-right: 1.5px solid var(--line);
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--white);
-}
-.co-remove-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--ink-40);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 0;
-  transition: color .15s;
-}
-.co-remove-btn:hover { color: #dc2626; }
 </style>
 
 <script define:vars={{ stripePublicKey, FONT }}>
@@ -738,12 +691,12 @@ function renderSummary(country) {
           ${item.addons?.giftBox ? '<span class="co-item-addon">🎁 Premium Gift Box · Gift-ready packaging · <strong>+€4.95</strong></span>' : ''}
         </div>` : ''}
         <div class="co-item-controls">
-          <div class="co-qty-pill">
-            <button class="co-qty-btn" data-action="dec" data-idx="${idx}" aria-label="Decrease quantity">−</button>
-            <span class="co-qty-val">${item.qty || 1}</span>
-            <button class="co-qty-btn" data-action="inc" data-idx="${idx}" aria-label="Increase quantity">+</button>
+          <div class="qty-stepper" role="group" aria-label="Quantity">
+            <button type="button" class="qty-stepper__btn" data-action="dec" data-idx="${idx}" aria-label="Decrease quantity" ${(item.qty || 1) <= 1 ? 'disabled' : ''}>−</button>
+            <span class="qty-stepper__val" aria-live="polite">${item.qty || 1}</span>
+            <button type="button" class="qty-stepper__btn" data-action="inc" data-idx="${idx}" aria-label="Increase quantity">+</button>
           </div>
-          <button class="co-remove-btn" data-action="remove" data-idx="${idx}" aria-label="Remove item">Remove <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style="display:inline;vertical-align:middle" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="btn-remove" data-action="remove" data-idx="${idx}" aria-label="Remove ${item.name || 'item'}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Remove</button>
         </div>
       </div>
     </div>
@@ -757,7 +710,7 @@ function renderSummary(country) {
       if (action === 'remove') {
         cart.splice(idx, 1);
       } else if (action === 'inc') {
-        cart[idx].qty = (cart[idx].qty || 1) + 1;
+        cart[idx].qty = Math.min(20, (cart[idx].qty || 1) + 1); // 20 = server MAX_QTY
       } else if (action === 'dec') {
         if ((cart[idx].qty || 1) > 1) {
           cart[idx].qty = (cart[idx].qty || 1) - 1;

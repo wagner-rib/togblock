@@ -64,6 +64,7 @@
   --radius-xs:    6px;
   --radius-sm:    10px;
   --radius-md:    16px;
+  --radius:       12px;  /* default for boxes and notices */
   --radius-lg:    24px;
   --radius-xl:    34px;
   --radius-pill:  999px;

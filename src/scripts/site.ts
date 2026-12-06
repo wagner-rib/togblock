@@ -214,7 +214,6 @@ function renderCart(): void {
         <div class="ci-meta">
           ${item.sizeLabel ? `<span>${item.sizeLabel}</span>` : ''}
           ${themeName && !item.sizeLabel?.includes('Door') ? `<span>${themeName} theme</span>` : ''}
-          <span>qty ${item.qty || 1}</span>
         </div>
         ${item.addons?.dots || item.addons?.giftBox ? `
         <div class="ci-addons">
@@ -222,7 +221,12 @@ function renderCart(): void {
           ${item.addons.giftBox ? `<span class="ci-addon">🎁 Premium Gift Box · Gift-ready packaging · <strong>+€4.95</strong></span>` : ''}
         </div>` : ''}
         <div class="ci-actions">
-          <button class="ci-remove" data-remove="${item.id}">Remove</button>
+          <div class="qty-stepper" role="group" aria-label="Quantity">
+            <button type="button" class="qty-stepper__btn" data-qty="-1" aria-label="Decrease quantity" ${(item.qty || 1) <= 1 ? 'disabled' : ''}>−</button>
+            <span class="qty-stepper__val" aria-live="polite">${item.qty || 1}</span>
+            <button type="button" class="qty-stepper__btn" data-qty="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="btn-remove" data-remove="${item.id}" aria-label="Remove ${item.name}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Remove</button>
         </div>
       </div>`;
     article.querySelector<HTMLButtonElement>('[data-remove]')!.addEventListener('click', () => {
@@ -230,6 +234,15 @@ function renderCart(): void {
       renderCart();
       updateCount();
     });
+    article.querySelectorAll<HTMLButtonElement>('[data-qty]').forEach((b) => b.addEventListener('click', () => {
+      const all = loadCart();
+      const it = all.find((i) => i.id === item.id);
+      if (!it) return;
+      it.qty = Math.min(20, Math.max(1, (it.qty || 1) + Number(b.dataset.qty))); // 20 = server MAX_QTY
+      saveCart(all);
+      renderCart();
+      updateCount();
+    }));
     itemsEl.appendChild(article);
   });
 }
