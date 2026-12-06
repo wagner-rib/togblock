@@ -186,7 +186,7 @@ const countries = [
         <div id="co-payment-element" class="co-stripe-container">
           <div class="co-stripe-placeholder">
             <span class="co-stripe-lock">🔒</span>
-            Fill in your address first
+            Loading payment options…
           </div>
         </div>
         <p id="co-payment-error" class="co-error" hidden></p>
@@ -639,8 +639,6 @@ let cart = [];
 let stripe = null;
 let elements = null;
 let paymentElement = null;
-let currentOrderId = null;
-let currentOrderKey = null;
 
 function loadCart() {
   try { cart = JSON.parse(localStorage.getItem('togblocks_cart') || '[]'); } catch { cart = []; }
@@ -792,90 +790,82 @@ function renderSummary(country) {
   }
 }
 
-function resetStripe(country) {
+// ── Stripe ──────────────────────────────────────────────────
+// The Payment Element is shown straight away, priced from the basket. The order and its
+// PaymentIntent are only created when the customer presses Pay, from the form exactly as
+// it is then, so late edits (postcode, note, a corrected address) are never lost.
+// Which methods appear (card, Revolut Pay, Apple/Google Pay…) is set in the Stripe Dashboard.
+let lastCheckout = null; // { key, data }: reused while nothing changes, e.g. after a declined card
+let shownAmount = 0;      // cents, what the Payment Element (and the customer) was last shown
+
+function basketTotal(country) {
+  const subtotal = cart.reduce((s, i) => s + eurosToCents(i.price ?? 0) * (i.qty || 1), 0);
+  return subtotal + calcShipping(country, subtotal);
+}
+
+function paymentPlaceholder(text) {
+  paymentElement?.unmount();
   elements = null;
   paymentElement = null;
-  currentOrderId = null;
-  document.getElementById('co-submit').disabled = true;
-  if (!cart.length) {
-    document.getElementById('co-payment-element').innerHTML =
-      '<div class="co-stripe-placeholder"><span class="co-stripe-lock">🔒</span>Your basket is empty</div>';
-    return;
-  }
   document.getElementById('co-payment-element').innerHTML =
-    '<div class="co-stripe-placeholder"><span class="co-stripe-lock">🔒</span>Updating…</div>';
-  scheduleInit(country);
+    `<div class="co-stripe-placeholder"><span class="co-stripe-lock">🔒</span>${text}</div>`;
+  document.getElementById('co-submit').disabled = true;
 }
 
-// ── Stripe initialisation ───────────────────────────────────
-async function initStripe(country) {
+function resetStripe(country) {
+  refreshPayment(country);
+}
+
+function refreshPayment(country) {
   if (!stripePublicKey) return;
-  if (!cart.length) return;
-
-  const email   = document.getElementById('co-email').value.trim();
-  const name    = document.getElementById('co-name').value.trim();
-  const line1   = document.getElementById('co-line1').value.trim();
-  const city    = document.getElementById('co-city').value.trim();
-
-  if (!email || !name || !line1 || !city || !country) return;
-
-  const region = classifyCountry(country);
-  if (region === 'OTHER') return; // handled by email
-
-  const container = document.getElementById('co-payment-element');
-
-  try {
-    const res = await fetch('/api/checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        items:   cart.map(normalize),
-        email,
-        address: {
-          name, country,
-          line1,
-          line2:    document.getElementById('co-line2').value.trim() || undefined,
-          city,
-          county:   document.getElementById('co-county').value.trim() || undefined,
-          postcode: document.getElementById('co-postcode').value.trim() || undefined,
-        },
-        notes: document.getElementById('co-notes').value.trim() || undefined,
-        giftMessage: (document.getElementById('co-gift-on').checked && document.getElementById('co-gift').value.trim()) || undefined,
-      }),
-    });
-
-    const data = await res.json();
-    if (!res.ok || !data.clientSecret) throw new Error(data.error || 'Checkout failed');
-
-    currentOrderId = data.orderId;
-    currentOrderKey = data.accessKey;
-
-    if (!stripe) stripe = Stripe(stripePublicKey);
-
-    if (elements) {
-      elements.update({ amount: data.total });
-    } else {
-      elements = stripe.elements({
-        clientSecret: data.clientSecret,
-        appearance:   { theme: 'stripe', variables: { colorPrimary: '#1D4ED8', borderRadius: '10px' } },
-      });
-      paymentElement = elements.create('payment', { layout: 'tabs' });
-      container.innerHTML = '';
-      paymentElement.mount('#co-payment-element');
-    }
-
-    document.getElementById('co-submit').disabled = false;
-  } catch (err) {
-    container.innerHTML = `<p class="co-error">${err.message}</p>`;
+  if (!cart.length) return paymentPlaceholder('Your basket is empty');
+  if (classifyCountry(country) === 'OTHER') {
+    return paymentPlaceholder('We can’t ship there online yet. Email <a href="mailto:togblocks@outlook.com">togblocks@outlook.com</a> and we’ll send you a quote.');
   }
+  const amount = (shownAmount = basketTotal(country));
+  if (!stripe) stripe = Stripe(stripePublicKey);
+  if (elements) {
+    elements.update({ amount });
+  } else {
+    elements = stripe.elements({
+      mode: 'payment',
+      currency: 'eur',
+      amount,
+      appearance: { theme: 'stripe', variables: { colorPrimary: '#1D4ED8', borderRadius: '10px' } },
+    });
+    paymentElement = elements.create('payment', { layout: 'tabs' });
+    document.getElementById('co-payment-element').innerHTML = '';
+    paymentElement.mount('#co-payment-element');
+  }
+  document.getElementById('co-submit').disabled = false;
 }
 
-// ── Form & events ────────────────────────────────────────────
-let initTimer;
-function scheduleInit(country) {
-  clearTimeout(initTimer);
-  const c = country ?? document.getElementById('co-country')?.value;
-  initTimer = setTimeout(() => initStripe(c), 600);
+function checkoutPayload() {
+  const v = (id) => document.getElementById(id).value.trim();
+  return {
+    items:   cart.map(normalize),
+    email:   v('co-email'),
+    address: {
+      name:     v('co-name'),
+      country:  document.getElementById('co-country').value,
+      line1:    v('co-line1'),
+      line2:    v('co-line2') || undefined,
+      city:     v('co-city'),
+      county:   v('co-county') || undefined,
+      postcode: v('co-postcode') || undefined,
+    },
+    notes: v('co-notes') || undefined,
+    giftMessage: (document.getElementById('co-gift-on').checked && v('co-gift')) || undefined,
+  };
+}
+
+/** First required field that's empty or invalid, or null when the form is ready. */
+function firstMissingField() {
+  for (const id of ['co-email', 'co-name', 'co-line1', 'co-city']) {
+    const el = document.getElementById(id);
+    if (!el.value.trim() || !el.checkValidity()) return el;
+  }
+  return null;
 }
 
 function initCheckout() {
@@ -885,53 +875,82 @@ function initCheckout() {
   const countryEl  = document.getElementById('co-country');
   const submitBtn  = document.getElementById('co-submit');
   const errorEl    = document.getElementById('co-payment-error');
+  const label      = document.getElementById('co-submit-label');
+  const spinner    = document.getElementById('co-submit-spinner');
 
   // Default to Ireland
   countryEl.value = 'IE';
   renderSummary('IE');
+  refreshPayment('IE');
 
   countryEl.addEventListener('change', () => {
     renderSummary(countryEl.value);
-    if (elements) {
-      elements = null; paymentElement = null;
-      document.getElementById('co-payment-element').innerHTML =
-        '<div class="co-stripe-placeholder"><span class="co-stripe-lock">🔒</span>Updating payment…</div>';
-      submitBtn.disabled = true;
-    }
-    scheduleInit(countryEl.value);
+    refreshPayment(countryEl.value);
   });
 
-  ['co-email','co-name','co-line1','co-city'].forEach(id => {
-    document.getElementById(id)?.addEventListener('blur', () => scheduleInit(null));
-  });
+  const showError = (msg) => { errorEl.textContent = msg; errorEl.hidden = false; };
+  const busy = (on) => {
+    submitBtn.disabled = on;
+    label.textContent = on ? 'Processing…' : 'Pay now';
+    spinner.hidden = !on;
+  };
 
   submitBtn.addEventListener('click', async () => {
     if (!elements || !stripe) return;
     errorEl.hidden = true;
-    submitBtn.disabled = true;
-    document.getElementById('co-submit-label').textContent = 'Processing…';
-    document.getElementById('co-submit-spinner').hidden = false;
 
-    const origin = window.location.origin;
-    const { error } = await stripe.confirmPayment({
-      elements,
-      confirmParams: {
-        return_url: `${origin}/orders/${currentOrderId}?success=1&k=${currentOrderKey}`,
-        payment_method_data: {
-          billing_details: {
-            email: document.getElementById('co-email').value.trim(),
-            name:  document.getElementById('co-name').value.trim(),
+    const missing = firstMissingField();
+    if (missing) {
+      showError('Please fill in your email, name and address first.');
+      missing.reportValidity?.();
+      missing.focus();
+      return;
+    }
+
+    busy(true);
+    try {
+      // Validate the payment details (and open any wallet sheet) before creating the order
+      const { error: submitError } = await elements.submit();
+      if (submitError) throw submitError;
+
+      const payload = checkoutPayload();
+      const key = JSON.stringify(payload);
+      let data = lastCheckout?.key === key ? lastCheckout.data : null;
+      if (!data) {
+        const res = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: key,
+        });
+        data = await res.json();
+        if (!res.ok || !data.clientSecret) throw new Error(data.error || 'Checkout failed, please try again');
+        lastCheckout = { key, data };
+      }
+      // The server re-prices everything; if a basket price was out of date, show the real
+      // total and let the customer confirm it rather than charging a surprise amount.
+      if (data.total !== shownAmount) {
+        shownAmount = data.total;
+        elements.update({ amount: data.total });
+        document.getElementById('co-total').textContent = formatCents(data.total);
+        showError(`Your total is ${formatCents(data.total)} (prices were updated). Press Pay now to continue.`);
+        busy(false);
+        return;
+      }
+
+      const { error } = await stripe.confirmPayment({
+        elements,
+        clientSecret: data.clientSecret,
+        confirmParams: {
+          return_url: `${window.location.origin}/orders/${data.orderId}?success=1&k=${data.accessKey}`,
+          payment_method_data: {
+            billing_details: { email: payload.email, name: payload.address.name },
           },
         },
-      },
-    });
-
-    if (error) {
-      errorEl.textContent = error.message;
-      errorEl.hidden = false;
-      submitBtn.disabled = false;
-      document.getElementById('co-submit-label').textContent = 'Pay now';
-      document.getElementById('co-submit-spinner').hidden = true;
+      });
+      if (error) throw error; // only reached on failure; success redirects
+    } catch (err) {
+      showError(err.message || 'Payment failed, please try again');
+      busy(false);
     }
   });
 }

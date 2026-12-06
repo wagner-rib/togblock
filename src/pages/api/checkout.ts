@@ -102,7 +102,8 @@ export const POST: APIRoute = async ({ request }) => {
         customer_email: email,
       },
       receipt_email: email,
-      payment_method_types: ['card'],
+      // Card, Revolut Pay, Apple/Google Pay…: whatever is switched on in the Stripe Dashboard
+      automatic_payment_methods: { enabled: true },
     });
 
     // Store Stripe PI id on order
