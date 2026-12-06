@@ -7,7 +7,6 @@ import {
 import { addToCart } from './cart';
 import type { CartItem } from './types';
 import type { BuilderPreview, ViewMode } from './BuilderPreview';
-import { initialScene, mountSceneTrial } from './sceneTrial';
 import { encodeState, decodeState } from './previewState';
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -595,10 +594,8 @@ export class NameBuilder {
   private async boot3D(): Promise<void> {
     try {
       const { BuilderPreview } = await import('./BuilderPreview');
-      const scene = initialScene();
       this.preview = new BuilderPreview(this.el.canvas, {
         ...this.previewProps(),
-        scene,
         size: this.state.size,
         viewMode: this.viewMode,
         onLetterClick: (i, x, y) => {
@@ -610,7 +607,6 @@ export class NameBuilder {
         onReady: () => {
           this.el.stage.classList.replace('is-3d-loading', 'is-3d');
           this.el.views.hidden = false;
-          mountSceneTrial(this.el.stage, scene, (s) => this.preview?.setProps({ scene: s }));
         },
       });
     } catch (err) {

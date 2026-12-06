@@ -4,7 +4,6 @@
 import { priceLetters, discountPct, SIZE_MM, ADDON_PRICES, COLOURS } from '../builder/themes';
 import { encodeState, previewChars } from '../builder/previewState';
 import type { BuilderPreview } from '../builder/BuilderPreview';
-import { initialScene, mountSceneTrial } from '../builder/sceneTrial';
 
 // Shows off each option once: themes, a single colour, and the Decorative Dots
 const DEMO: { name: string; theme: string; one?: string; dots?: boolean }[] = [
@@ -162,7 +161,6 @@ export function initHeroBuilder(): void {
   (async () => {
     try {
       const { BuilderPreview } = await import('../builder/BuilderPreview');
-      const scene = initialScene();
       stage.classList.add('is-loading');
       preview = new BuilderPreview(canvas, {
         name: demo ? '' : name, // the demo types the first name in
@@ -174,11 +172,9 @@ export function initHeroBuilder(): void {
         viewMode: 'showcase',
         entrance: 'drop',
         minFrameWidth: 520, // about four letters
-        scene,
       }, {
         onReady: () => stage.classList.replace('is-loading', 'is-3d'),
       });
-      mountSceneTrial(stage, scene, (s) => preview?.setProps({ scene: s }));
       if (demo) {
         name = '';
         input.value = '';

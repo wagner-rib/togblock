@@ -423,14 +423,3 @@
 .sign-stage.has-3d { position: relative; }
 .field-hint.is-error { color: var(--brick-red); font-weight: 700; }
 
-/* TEMPORARY scene comparison (sceneTrial.ts) */
-.scene-trial {
-  position: absolute; top: 12px; left: 12px; z-index: 3; display: flex; gap: 4px; padding: 4px;
-  background: rgba(255,255,255,.88); border-radius: 10px; box-shadow: 0 1px 4px rgba(26,40,71,.12);
-}
-.scene-trial button {
-  border: 0; background: transparent; padding: 6px 10px; border-radius: 7px;
-  font: 700 .8rem/1 var(--font-body, inherit); color: #1a2847; cursor: pointer;
-}
-.scene-trial button[aria-pressed="true"] { background: #dbe6ff; color: var(--green-deep); }
-[data-scene]:not([data-scene="plain"]) { background: var(--scene-backdrop) !important; }
