@@ -376,10 +376,10 @@
      A straight top-to-bottom shade, so the rectangular stage doesn't show an oval spotlight.
      Over it, a faint white tile of kids' doodles (stars, rockets, balloons...) for some fun. */
   background:
-    url('../assets/stage-doodles.svg') center / 400px repeat,
+    url('../assets/stage-doodles.svg') center / 480px repeat,
     linear-gradient(180deg, #aac3c6 0%, #98b4b7 55%, #86a5a9 100%);
 }
-@media (max-width: 640px) { :is(.builder-stage, .sign-stage).has-3d { background-size: 280px, auto; } }
+@media (max-width: 640px) { :is(.builder-stage, .sign-stage).has-3d { background-size: 330px, auto; } }
 @media (max-width: 640px) { :is(.builder-stage, .sign-stage).has-3d { aspect-ratio: 4 / 3; } }
 :is(.builder-stage, .sign-stage).has-3d::after,
 .builder-stage.has-3d .brick-scaler,
