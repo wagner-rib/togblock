@@ -1,4 +1,4 @@
-import { loadCart, saveCart, removeFromCart, cartCount } from '../builder/cart';
+import { loadCart, saveCart, removeFromCart, removeAddon, cartCount } from '../builder/cart';
 import { FONT } from '../builder/brickfont';
 import type { CartItem } from '../builder/types';
 
@@ -217,8 +217,8 @@ function renderCart(): void {
         </div>
         ${item.addons?.dots || item.addons?.giftBox ? `
         <div class="ci-addons">
-          ${item.addons.dots ? `<span class="ci-addon">🔵 Decorative Dots · 10 snap-on brick pieces · Ages 3+, small parts · <strong>+€3</strong></span>` : ''}
-          ${item.addons.giftBox ? `<span class="ci-addon">🎁 Premium Gift Box · Gift-ready packaging · <strong>+€4.95</strong></span>` : ''}
+          ${item.addons.dots ? `<span class="ci-addon addon-line"><span>🔵 Decorative Dots · 10 snap-on brick pieces · Ages 3+, small parts · <strong>+€3</strong></span><button type="button" class="addon-remove" data-addon="dots" aria-label="Remove Decorative Dots"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span>` : ''}
+          ${item.addons.giftBox ? `<span class="ci-addon addon-line"><span>🎁 Premium Gift Box · Gift-ready packaging · <strong>+€4.95</strong></span><button type="button" class="addon-remove" data-addon="giftBox" aria-label="Remove Premium Gift Box"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span>` : ''}
         </div>` : ''}
         <div class="ci-actions">
           <div class="qty-stepper" role="group" aria-label="Quantity">
@@ -234,6 +234,10 @@ function renderCart(): void {
       renderCart();
       updateCount();
     });
+    article.querySelectorAll<HTMLButtonElement>('[data-addon]').forEach((b) => b.addEventListener('click', () => {
+      removeAddon(item.id, b.dataset.addon as 'dots' | 'giftBox');
+      renderCart();
+    }));
     article.querySelectorAll<HTMLButtonElement>('[data-qty]').forEach((b) => b.addEventListener('click', () => {
       const all = loadCart();
       const it = all.find((i) => i.id === item.id);

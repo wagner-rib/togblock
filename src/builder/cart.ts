@@ -1,6 +1,6 @@
 import type { CartItem } from './types';
 import { track } from '../scripts/track';
-import { priceLetters, addonCost, SIZE_LABELS, SIZE_MM } from './themes';
+import { priceLetters, addonCost, SIZE_LABELS, SIZE_MM, ADDON_PRICES } from './themes';
 
 const CART_KEY = 'togblocks_cart';
 
@@ -48,6 +48,16 @@ export function trackItem(item: CartItem) {
     price:    item.price,
     quantity: item.qty || 1,
   };
+}
+
+/** Take Decorative Dots or the Gift Box off one basket line, and its price with it. */
+export function removeAddon(id: string, key: keyof typeof ADDON_PRICES): void {
+  const cart = loadCart();
+  const item = cart.find((i) => i.id === id);
+  if (!item?.addons?.[key]) return;
+  item.addons[key] = false;
+  item.price = Math.round((item.price - ADDON_PRICES[key]) * 100) / 100;
+  saveCart(cart);
 }
 
 export function removeFromCart(id: string): void {

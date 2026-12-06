@@ -135,6 +135,17 @@ img, svg { display: block; max-width: 100%; }
 .btn-remove:hover { color: var(--brick-red); background: rgba(216,65,47,.08); }
 .btn-remove:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
+/* Add-on line (Dots, Gift Box) with its own small remove button */
+.addon-line { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; }
+.addon-remove {
+  flex: none; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--ink-60); cursor: pointer; transition: color .14s, background .14s;
+}
+.addon-remove svg { width: 13px; height: 13px; }
+.addon-remove:hover { color: var(--brick-red); background: rgba(216,65,47,.1); }
+.addon-remove:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
 /* ---------- Inputs ---------- */
 .field   { display: flex; flex-direction: column; gap: 8px; }
 .label   { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-sm); color: var(--green-deep); }

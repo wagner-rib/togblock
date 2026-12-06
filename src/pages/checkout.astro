@@ -687,8 +687,8 @@ function renderSummary(country) {
         </div>
         <div class="co-item-type">${isDoorSign(item) ? 'Door Sign' : 'Brick Letters'} &nbsp;·&nbsp; €${Number(item.price ?? 0).toFixed(2)} each</div>
         ${item.addons?.dots || item.addons?.giftBox ? `<div class="co-item-addons">
-          ${item.addons?.dots ? '<span class="co-item-addon">🔵 Decorative Dots · 10 snap-on brick pieces · Ages 3+, small parts · <strong>+€3</strong></span>' : ''}
-          ${item.addons?.giftBox ? '<span class="co-item-addon">🎁 Premium Gift Box · Gift-ready packaging · <strong>+€4.95</strong></span>' : ''}
+          ${item.addons?.dots ? `<span class="co-item-addon addon-line"><span>🔵 Decorative Dots · 10 snap-on brick pieces · Ages 3+, small parts · <strong>+€3</strong></span><button type="button" class="addon-remove" data-action="addon" data-addon="dots" data-idx="${idx}" aria-label="Remove Decorative Dots"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span>` : ''}
+          ${item.addons?.giftBox ? `<span class="co-item-addon addon-line"><span>🎁 Premium Gift Box · Gift-ready packaging · <strong>+€4.95</strong></span><button type="button" class="addon-remove" data-action="addon" data-addon="giftBox" data-idx="${idx}" aria-label="Remove Premium Gift Box"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></span>` : ''}
         </div>` : ''}
         <div class="co-item-controls">
           <div class="qty-stepper" role="group" aria-label="Quantity">
@@ -709,6 +709,13 @@ function renderSummary(country) {
       const action = btn.dataset.action;
       if (action === 'remove') {
         cart.splice(idx, 1);
+      } else if (action === 'addon') {
+        // Same as removeAddon() in builder/cart.ts
+        const key = btn.dataset.addon, cost = { dots: 3, giftBox: 4.95 }[key];
+        if (cart[idx].addons?.[key] && cost) {
+          cart[idx].addons[key] = false;
+          cart[idx].price = Math.round((cart[idx].price - cost) * 100) / 100;
+        }
       } else if (action === 'inc') {
         cart[idx].qty = Math.min(20, (cart[idx].qty || 1) + 1); // 20 = server MAX_QTY
       } else if (action === 'dec') {
