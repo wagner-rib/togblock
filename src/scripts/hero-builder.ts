@@ -172,6 +172,7 @@ export function initHeroBuilder(): void {
         viewMode: 'showcase',
         entrance: 'drop',
         minFrameWidth: 520, // about four letters
+        scene: 'baseplate',
       }, {
         onReady: () => stage.classList.replace('is-loading', 'is-3d'),
       });

@@ -380,6 +380,8 @@
     linear-gradient(180deg, #aac3c6 0%, #98b4b7 55%, #86a5a9 100%);
 }
 @media (max-width: 640px) { :is(.builder-stage, .sign-stage).has-3d { background-size: 330px, auto; } }
+/* Name builders sit on a studded baseplate (scenes.ts); the scene fog fades its far edge into this */
+.builder-stage.has-3d.is-3d { background: #dfe6ec; }
 @media (max-width: 640px) { :is(.builder-stage, .sign-stage).has-3d { aspect-ratio: 4 / 3; } }
 :is(.builder-stage, .sign-stage).has-3d::after,
 .builder-stage.has-3d .brick-scaler,

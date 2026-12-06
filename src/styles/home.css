@@ -923,6 +923,7 @@
   position: absolute; inset: 0; width: 100%; height: 100%;
   touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .4s ease;
 }
+.hb__stage.is-3d { background: #dfe6ec; } /* baseplate scene; fog fades into this */
 .hb__stage.is-3d .hb__canvas { opacity: 1; }
 .hb__stage:is(.is-3d, .is-loading) .hb__fallback { opacity: 0; }
 .hb__skel { display: none; }
