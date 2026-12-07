@@ -404,7 +404,7 @@ export class BuilderPreview {
     if (this.surface) this.scene.add(this.surface);
     if (this.decor) { this.scene.remove(this.decor.group); this.decor.dispose(); this.decor = null; }
     if (kind === 'baseplate' && this.props.decor) {
-      this.decor = new Decor(this.renderer);
+      this.decor = new Decor();
       this.scene.add(this.decor.group);
     }
     if (this.shadowGround) this.shadowGround.visible = !this.surface;
