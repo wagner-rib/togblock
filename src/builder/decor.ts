@@ -1,8 +1,8 @@
-/* A play table around the name: little pixel pictures built from 1×1 plates snapped onto the
- * baseplate studs (rainbow, heart, flower, star), plus a half-built stack and a couple of loose
- * bricks, at real brick scale so they read as part of the same set as the letters. They sit
- * in the empty plate above and below the name, never under or over a letter, and are left
- * out of the order image (see BuilderPreview.capture). */
+/* A few small brick pieces on the baseplate (a mini star, a mini heart, a couple of loose
+ * bricks), tucked into the free corners at real brick scale and snapped to the studs, so the
+ * plate isn't bare without competing with the name. They sit in the empty plate above and
+ * below the name, never under a letter, and are left out of the order image
+ * (see BuilderPreview.capture). */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { COLOURS } from './themes';
@@ -23,43 +23,17 @@ const INK: Record<string, string> = {
 
 // Rows run far → near (top of the screen in Top view → bottom); '.' leaves the plate bare
 const PICTURES: Record<string, string[]> = {
-  rainbow: [
-    '..RRRRRRR..',
-    '.ROOOOOOOR.',
-    'ROYYYYYYYOR',
-    'ROYGGGGGYOR',
-    'ROYG...GYOR',
-    'SSSS...SSSS',
-  ],
   heart: [
-    '.RR.RR.',
-    'RRRRRRR',
-    'RRRRRRR',
-    '.RRRRR.',
-    '..RRR..',
-    '...R...',
-  ],
-  flower: [
-    '.P.P.',
-    'PPYPP',
-    '.PPP.',
-    'L.G.L',
-    '.LGL.',
-    '..G..',
-  ],
-  cloud: [
-    '...SSS....',
-    '.SSSSSSS..',
-    'SSSSSSSSSS',
-    '.SSSSSSSS.',
+    '.R.R.',
+    'RRRRR',
+    '.RRR.',
+    '..R..',
   ],
   star: [
-    '...Y...',
-    '..YYY..',
-    'YYYYYYY',
-    '.YYYYY.',
-    '.YY.YY.',
-    'Y.....Y',
+    '..Y..',
+    'YYYYY',
+    '.YYY.',
+    'Y...Y',
   ],
 };
 
@@ -93,14 +67,10 @@ export class Decor {
 
   constructor() {
     // Top band (far side): rainbow left, a cloud, star toward the right
-    this.add(this.picture('rainbow'), -1, -0.62);
-    this.add(this.picture('cloud'), -1, -0.05);
-    this.add(this.picture('star'), -1, 0.4);
-    // Bottom band (near side): flower, heart, a stack someone is halfway through, a loose 2×2
-    this.add(this.picture('flower'), 1, -0.8);
-    this.add(this.picture('heart'), 1, -0.25);
-    this.add(this.stack(), 1, 0.32);
-    this.add(this.loose([[2, 2, 'L', -0.3, 0, 0], [1, 1, 'P', 0.6, 24, -4]]), 1, 0.78, false);
+    // Just a few small pieces tucked into the free corners (top-right holds the view buttons)
+    this.add(this.picture('star'), -1, -0.86);
+    this.add(this.picture('heart'), 1, -0.86);
+    this.add(this.loose([[2, 2, 'S', -0.25, 0, 0], [1, 1, 'Y', 0.55, 24, -4]]), 1, 0.86, false);
   }
 
   private mat(code: string): THREE.MeshStandardMaterial {
@@ -138,19 +108,6 @@ export class Decor {
       list.forEach((g) => g.dispose());
     });
     return { group, w: cols, d: rows.length };
-  }
-
-  /** Three bricks stacked and staggered, the top one waiting to be pressed on. */
-  private stack(): Piece {
-    const group = new THREE.Group();
-    const b24 = this.keep(part(4, 2, BRICK));
-    const b22 = this.keep(part(2, 2, BRICK));
-    const a = this.mesh(b24, 'B');
-    const b = this.mesh(b24, 'R'); b.position.set(PITCH, BRICK, 0);
-    const c = this.mesh(b22, 'Y'); c.position.set(-PITCH * 1.25, BRICK * 2 + 6, PITCH * 0.4);
-    c.rotation.set(0.12, 0.5, -0.18);
-    group.add(a, b, c);
-    return { group, w: 5, d: 3 };
   }
 
   /** Loose bricks dropped on the plate: [w, d, colour, x in 2-stud steps, yaw°, z in mm]. */
