@@ -390,6 +390,7 @@ export class DoorSignBuilder {
         text: this.state.text, plateColour: this.state.plateColour, textColour: this.state.textColour,
         viewMode: this.viewMode,
         scene: 'baseplate',
+        decor: true,
       }, {
         onReady: () => {
           stage.classList.replace('is-3d-loading', 'is-3d');

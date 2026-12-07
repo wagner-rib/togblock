@@ -597,6 +597,7 @@ export class NameBuilder {
       this.preview = new BuilderPreview(this.el.canvas, {
         ...this.previewProps(),
         scene: 'baseplate',
+        decor: true,
         size: this.state.size,
         viewMode: this.viewMode,
         onLetterClick: (i, x, y) => {

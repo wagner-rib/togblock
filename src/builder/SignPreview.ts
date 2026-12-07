@@ -20,6 +20,7 @@ export interface SignPreviewProps {
   textColour: string;             // hex
   viewMode: BuilderPreviewProps['viewMode'];
   scene?: BuilderPreviewProps['scene'];
+  decor?: boolean;
 }
 
 /**
@@ -71,7 +72,7 @@ export class SignPreview extends BuilderPreview {
   constructor(canvas: HTMLCanvasElement, props: SignPreviewProps, opts: { onReady?: () => void } = {}) {
     super(canvas, {
       name: props.text, size: 'statement', theme: 'one', oneColour: props.textColour, // 184mm glyphs, scaled by layoutSign
-      letterColours: {}, viewMode: props.viewMode, scene: props.scene,
+      letterColours: {}, viewMode: props.viewMode, scene: props.scene, decor: props.decor,
     }, opts);
     this.sign = props;
   }

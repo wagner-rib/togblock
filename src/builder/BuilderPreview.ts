@@ -26,6 +26,7 @@ import { themeColor, type LetterSize } from './themes';
 import { previewChars } from './previewState';
 import { MODEL_SETS, createDracoLoader } from './models';
 import { buildSceneSurface, SCENE_BACKDROP, type SceneKind } from './scenes';
+import { Decor } from './decor';
 
 export type ViewMode = 'hero' | 'top' | 'side' | 'showcase'; // showcase: home page hero, steeper than 'hero'
 
@@ -43,6 +44,8 @@ export interface BuilderPreviewProps {
   minFrameWidth?: number;
   /** What the letters sit on: the CSS stage ('plain'), a wooden table or a brick baseplate. */
   scene?: SceneKind;
+  /** Nursery stickers (balloon, plane, clouds, bunting) on the baseplate around the name. */
+  decor?: boolean;
   /** Tap on the preview: letter index (-1 = missed every letter), canvas-relative CSS px. */
   onLetterClick?: (index: number, x: number, y: number) => void;
 }
@@ -147,6 +150,7 @@ export class BuilderPreview {
   protected layoutBox = new THREE.Box3();
   private shadowGround: THREE.Mesh | null = null;
   private surface: THREE.Mesh | null = null;
+  private decor: Decor | null = null;
   protected buildToken = 0;
   protected building: Promise<void> = Promise.resolve();
   protected shown = false; // first real letters drawn
@@ -264,6 +268,7 @@ export class BuilderPreview {
     this.geometries.forEach((g) => g.then(({ body }) => body.dispose()));
     this.studGeometry.then((g) => g.dispose());
     this.scene.environment?.dispose();
+    this.decor?.dispose();
     this.draco.dispose();
     this.renderer.dispose();
   }
@@ -291,7 +296,9 @@ export class BuilderPreview {
     this.zoom = 1;
     this.frameCamera(false, THUMB_DIRECTION, THUMB_MARGIN);
     this.nameGroup.rotation.z = 0;
+    if (this.decor) this.decor.group.visible = false; // the order image shows the product only
     r.render(this.scene, this.camera);
+    if (this.decor) this.decor.group.visible = true;
     const shot = document.createElement('canvas');
     shot.width = shot.height = size;
     const ctx = shot.getContext('2d')!;
@@ -395,6 +402,11 @@ export class BuilderPreview {
     }
     this.surface = buildSceneSurface(kind, this.renderer);
     if (this.surface) this.scene.add(this.surface);
+    if (this.decor) { this.scene.remove(this.decor.group); this.decor.dispose(); this.decor = null; }
+    if (kind === 'baseplate' && this.props.decor) {
+      this.decor = new Decor(this.renderer);
+      this.scene.add(this.decor.group);
+    }
     if (this.shadowGround) this.shadowGround.visible = !this.surface;
     this.scene.fog = this.surface ? new THREE.Fog(SCENE_BACKDROP[kind], 1000, 3000) : null;
   }
@@ -689,6 +701,9 @@ export class BuilderPreview {
     }
     const fittedDist = dist;
     this.fit = { center, dir, dist: fittedDist };
+    // Stickers go where a top-down view leaves plate showing, whatever the current angle,
+    // so switching views doesn't shuffle them
+    this.decor?.layout(size.x, size.z, this.camera.aspect, margin);
     const toPos = center.clone().addScaledVector(dir, fittedDist * this.zoom);
 
     // Long names put the camera well past the spec's 2000mm far plane
