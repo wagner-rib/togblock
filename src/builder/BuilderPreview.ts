@@ -703,7 +703,7 @@ export class BuilderPreview {
     this.fit = { center, dir, dist: fittedDist };
     // Stickers go where a top-down view leaves plate showing, whatever the current angle,
     // so switching views doesn't shuffle them
-    this.decor?.layout(size.x, size.z, this.camera.aspect, margin);
+    this.decor?.layout(size.x, size.z, this.camera.aspect, margin, dir.y > 0.9);
     const toPos = center.clone().addScaledVector(dir, fittedDist * this.zoom);
 
     // Long names put the camera well past the spec's 2000mm far plane

@@ -14,7 +14,8 @@ const GAP = 0.1;           // per side, as moulded parts are 7.8mm per 8mm cell
 const STUD_R = 2.4;
 const STUD_H = 1.7;
 const PLATE_Y = -2;        // the baseplate surface (scenes.ts)
-const CLEAR = 10;          // keep at least this far (mm) from the letters
+const CLEAR = 16;          // min gap (mm) between a piece and the letters
+const EDGE = 3;            // gap (mm) to the frame edge
 
 const INK: Record<string, string> = {
   R: COLOURS.red.hex, O: '#F28C28', Y: COLOURS.yellow.hex, G: COLOURS.green.hex, L: '#8CC63F',
@@ -68,9 +69,9 @@ export class Decor {
   constructor() {
     // Top band (far side): rainbow left, a cloud, star toward the right
     // Just a few small pieces tucked into the free corners (top-right holds the view buttons)
-    this.add(this.picture('star'), -1, -0.86);
-    this.add(this.picture('heart'), 1, -0.86);
-    this.add(this.loose([[2, 2, 'S', -0.25, 0, 0], [1, 1, 'Y', 0.55, 24, -4]]), 1, 0.86, false);
+    this.add(this.picture('star'), -1, -1);
+    this.add(this.picture('heart'), 1, -1);
+    this.add(this.loose([[2, 2, 'S', -0.25, 0, 0], [1, 1, 'Y', 0.55, 24, -4]]), 1, 1, false);
   }
 
   private mat(code: string): THREE.MeshStandardMaterial {
@@ -129,9 +130,10 @@ export class Decor {
 
   /**
    * Lay the pieces out around a name `width` × `height` mm (centred on the origin), for a
-   * top-down frame of `aspect` that fits the name with `margin`.
+   * top-down frame of `aspect` that fits the name with `margin`. `overhead`: the camera looks
+   * straight down (Top view).
    */
-  layout(width: number, height: number, aspect: number, margin: number): void {
+  layout(width: number, height: number, aspect: number, margin: number, overhead = true): void {
     const halfH = Math.max((height * margin) / 2, (width * margin) / (2 * aspect));
     const halfW = halfH * aspect;
     const gap = halfH - height / 2; // plate showing above/below the name
@@ -142,9 +144,11 @@ export class Decor {
     };
     for (const it of this.items) {
       const w = it.w * PITCH, d = it.d * PITCH;
-      // Middle of the band, but never closer than CLEAR to the letters (may run off-frame)
-      const z = it.band * (height / 2 + Math.max(gap / 2, d / 2 + CLEAR));
-      const x = THREE.MathUtils.clamp(it.u * halfW, -halfW + w / 2 + 6, halfW - w / 2 - 6);
+      // Out against the frame edge, but never closer than CLEAR to the letters (may run off-frame)
+      const z = it.band * Math.max(halfH - d / 2 - EDGE, height / 2 + d / 2 + CLEAR);
+      const x = THREE.MathUtils.clamp(it.u * halfW, -halfW + w / 2 + EDGE, halfW - w / 2 - EDGE);
+      // From an angle the far side is behind the letters, so only show it from above
+      it.group.visible = overhead || it.band === 1;
       it.group.position.set(it.snap ? snap(x, it.w) : x, PLATE_Y, it.snap ? snap(z, it.d) : z);
     }
   }
