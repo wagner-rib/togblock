@@ -12,11 +12,11 @@ const photoReviews = await getApprovedReviews({ photosOnly: true, limit: 9 }).ca
 const showReviews  = photoReviews.length >= MIN_HOMEPAGE_REVIEWS;
 
 const sliderCards = [
-  { img: '/products/luca-letters.jpg', alt: 'Rainbow LUCA 3D brick letters', cat: 'Brick Letters', name: 'Name Letters', price: 'from €7.99', href: '/products/brick-letters', badge: 'Best Seller' },
-  { img: '/products/finn-letters.jpg', alt: 'Blue FINN letters in a nursery', cat: 'Brick Letters', name: 'Nursery Names', price: 'from €7.99', href: '/products/brick-letters', badge: null },
+  { img: '/products/adam-letters.jpg', alt: 'ADAM in red, green, yellow and blue brick letters on a wooden shelf', cat: 'Brick Letters', name: 'Name Letters', price: 'from €7.99', href: '/products/brick-letters', badge: 'Best Seller' },
+  { img: '/products/ella-letters.jpg', alt: 'ELLA in pink and lilac brick letters on a bamboo shelf', cat: 'Brick Letters', name: 'Nursery Names', price: 'from €7.99', href: '/products/brick-letters', badge: null },
   { img: '/products/charlie-sign.jpg', alt: 'Charlie door sign on red baseplate', cat: 'Door Sign', name: 'Door / Room Sign', price: 'from €29', href: '/products/door-sign', badge: 'New' },
-  { img: '/products/robert-letters.jpg', alt: 'Rainbow ROBERT brick letters', cat: 'Brick Letters', name: 'Rainbow Letters', price: 'from €7.99', href: '/products/brick-letters', badge: null },
-  { img: '/products/luca-letters.jpg', alt: 'Gift-ready brick name letters', cat: 'Brick Letters', name: 'Gift Ready', price: 'from €7.99', href: '/products/brick-letters', badge: null },
+  { img: '/products/adam-letters-shelf.jpg', alt: 'ADAM brick letters seen at an angle along a shelf', cat: 'Brick Letters', name: 'Rainbow Letters', price: 'from €7.99', href: '/products/brick-letters', badge: null },
+  { img: '/products/ella-letters.jpg', alt: 'ELLA in pink and lilac brick letters on a bamboo shelf', cat: 'Brick Letters', name: 'Gift Ready', price: 'from €7.99', href: '/products/brick-letters', badge: null },
   { img: '/products/charlie-sign.jpg', alt: 'Personalised door sign', cat: 'Door Sign', name: 'Personalised Sign', price: 'from €29', href: '/products/door-sign', badge: null },
 ].filter((card) => DOOR_SIGN_ENABLED || card.href !== '/products/door-sign');
 // Duplicate for seamless loop
@@ -27,7 +27,7 @@ const allCards = [...sliderCards, ...sliderCards];
   title="TógBlocks — Build names they'll love forever"
   description={`Personalised 3D brick name letters${DOOR_SIGN_ENABLED ? ' and door signs' : ''}, 3D printed in Ireland. Compatible with LEGO®. Type a name, pick colours, we build and post.`}
   currentPage="/"
-  ogImage="/products/luca-letters.jpg"
+  ogImage="/products/adam-letters.jpg"
 >
 
   <!-- ═══════════════════════════════════════════════ HERO ═══ -->
@@ -38,10 +38,10 @@ const allCards = [...sliderCards, ...sliderCards];
   <section class="feature-split" aria-labelledby="feat1">
     <div class="wrap">
       <div class="feature-split__inner" data-reveal>
-        <div class="feature-split__visual">
+        <div class="feature-split__visual" style="aspect-ratio:4/3">
           <img
-            src="/products/finn-letters.jpg"
-            alt="Blue 3D brick letters FINN displayed on a white nursery shelf"
+            src="/products/ella-letters.jpg"
+            alt="ELLA in pink and lilac brick letters on a bamboo shelf"
             loading="lazy"
             decoding="async"
           />
@@ -178,11 +178,11 @@ const allCards = [...sliderCards, ...sliderCards];
     <div class="wrap">
       <div class:list={['photo-mosaic', { 'photo-mosaic--3': !DOOR_SIGN_ENABLED }]} data-reveal>
         <div class="mosaic-img pm-1">
-          <img src="/products/luca-letters.jpg" alt="Rainbow LUCA brick letters on a wooden surface" loading="lazy" decoding="async" />
+          <img src="/products/adam-letters-shelf.jpg" alt="ADAM brick letters seen at an angle along a shelf" loading="lazy" decoding="async" />
           <span class="mosaic-img__label">Desk &amp; shelf</span>
         </div>
         <div class="mosaic-img pm-2">
-          <img src="/products/finn-letters.jpg" alt="Blue FINN letters in a child's bedroom" loading="lazy" decoding="async" />
+          <img src="/products/ella-letters.jpg" alt="ELLA in pink and lilac brick letters on a bamboo shelf" loading="lazy" decoding="async" />
           <span class="mosaic-img__label">Nursery</span>
         </div>
         {DOOR_SIGN_ENABLED && (
@@ -192,7 +192,7 @@ const allCards = [...sliderCards, ...sliderCards];
         </div>
         )}
         <div class="mosaic-img pm-4">
-          <img src="/products/robert-letters.jpg" alt="Rainbow ROBERT brick letters on a dark shelf" loading="lazy" decoding="async" />
+          <img src="/products/adam-letters.jpg" alt="ADAM in red, green, yellow and blue brick letters on a wooden shelf" style="object-position:50% 90%" loading="lazy" decoding="async" />
           <span class="mosaic-img__label">Birthday gift</span>
         </div>
       </div>

@@ -1,6 +1,6 @@
 /* "Decorative Dots" add-on in the 3D preview: a pack of 10 small LEGO-compatible
  * plates (2×4, 2×3, 2×2 and a few 1×N) snapped onto the letters' studs, as in
- * the product photos (e.g. /products/finn-letters.jpg). Pieces lie along or
+ * the product photos (e.g. /products/ella-letters.jpg). Pieces lie along or
  * across the letter, sit fully on its studs, keep a gap from each other, and are
  * glossy moulded plastic rather than matte PLA. Placement is seeded by the name,
  * so a given name always gets the same arrangement.

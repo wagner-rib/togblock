@@ -630,14 +630,18 @@
 .pm-2 { grid-column: 7 / 10; grid-row: 1; }
 .pm-3 { grid-column: 10 / 13; grid-row: 1; }
 .pm-4 { grid-column: 7 / 13; grid-row: 2; }
-.photo-mosaic--3 .pm-2 { grid-column: 7 / 13; } /* door sign hidden: three photos */
+/* Door sign hidden: three photos, the big one wide enough for a whole name */
+@media (min-width: 901px) {
+  .photo-mosaic--3 .pm-1 { grid-column: 1 / 8; }
+  .photo-mosaic--3 :is(.pm-2, .pm-4) { grid-column: 8 / 13; }
+}
 
 @media (max-width: 900px) {
   .photo-mosaic {
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto;
   }
-  .pm-1,.pm-2,.pm-3,.pm-4,.photo-mosaic--3 .pm-2 { grid-column: auto; grid-row: auto; }
+  .pm-1,.pm-2,.pm-3,.pm-4 { grid-column: auto; grid-row: auto; }
   .pm-1 { grid-column: 1 / 3; }
 }
 
