@@ -781,7 +781,7 @@ function refreshPayment(country) {
   if (!stripePublicKey) return;
   if (!cart.length) return paymentPlaceholder('Your basket is empty');
   if (classifyCountry(country) === 'OTHER') {
-    return paymentPlaceholder('We can’t ship there online yet. Email <a href="mailto:togblocks@outlook.com">togblocks@outlook.com</a> and we’ll send you a quote.');
+    return paymentPlaceholder('We can’t ship there online yet. Email <a href="mailto:togblocks@togblocks.com">togblocks@togblocks.com</a> and we’ll send you a quote.');
   }
   const amount = (shownAmount = basketTotal(country));
   if (!stripe) stripe = Stripe(stripePublicKey);

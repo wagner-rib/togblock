@@ -120,7 +120,7 @@ export async function sendOrderConfirmation(data: OrderEmailData) {
       </div>
       <p style="color:#6b7280;font-size:14px;line-height:1.6">
         Questions? Reply to this email or contact us at
-        <a href="mailto:togblocks@outlook.com" style="color:#1D4ED8">togblocks@outlook.com</a>.
+        <a href="mailto:togblocks@togblocks.com" style="color:#1D4ED8">togblocks@togblocks.com</a>.
         We're a small family team and we actually read every email. 💚
       </p>
     </div>
@@ -136,7 +136,7 @@ export async function sendOrderConfirmation(data: OrderEmailData) {
 
   await transport.sendMail({
     from: FROM,
-    replyTo: 'togblocks@outlook.com',
+    replyTo: 'togblocks@togblocks.com',
     to: data.customerEmail,
     subject: `Your TógBlocks order ${ref} is confirmed! 🧱`,
     html,
@@ -213,7 +213,7 @@ export async function sendDispatchNotification(data: {
 
   await getTransport().sendMail({
     from: FROM,
-    replyTo: 'togblocks@outlook.com',
+    replyTo: 'togblocks@togblocks.com',
     to: data.customerEmail,
     subject: `Your order ${ref} is on its way! 📦`,
     html,
@@ -256,7 +256,7 @@ export async function sendAdminMessage(data: {
 
   await getTransport().sendMail({
     from: FROM,
-    replyTo: 'togblocks@outlook.com',
+    replyTo: 'togblocks@togblocks.com',
     to: data.customerEmail,
     subject: data.subject,
     html,
@@ -310,7 +310,7 @@ export async function sendReviewRequest(data: {
 
   await getTransport().sendMail({
     from: FROM,
-    replyTo: 'togblocks@outlook.com',
+    replyTo: 'togblocks@togblocks.com',
     to: data.customerEmail,
     subject: `How did your TógBlocks build turn out? (${ref})`,
     html,
