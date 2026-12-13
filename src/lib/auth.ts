@@ -5,6 +5,14 @@ import { query } from './db';
 const SESSION_COOKIE = 'tb_session';
 const SESSION_DAYS  = 30;
 
+/** The only account that can ever be admin, from ADMIN_EMAIL in the server's environment.
+ *  Unset = nobody. The users.is_admin flag is needed as well, so neither the flag on another
+ *  account nor a re-registered email is enough on its own. */
+function isAdminEmail(email: string): boolean {
+  const admin = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  return !!admin && email.toLowerCase() === admin;
+}
+
 // ── Session token: <id>.<hmac-signature> ──────────────────────────────────
 
 function sign(id: string): string {
@@ -57,7 +65,7 @@ export async function getSession(token: string): Promise<SessionUser | null> {
   if (!result.rows.length) return null;
 
   const { expires_at, ...user } = result.rows[0];
-  return user;
+  return { ...user, isAdmin: user.isAdmin === true && isAdminEmail(user.email) };
 }
 
 export async function deleteSession(token: string): Promise<void> {
