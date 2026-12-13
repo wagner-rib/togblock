@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { DOOR_SIGN_ENABLED } from '../../lib/features.mjs';
 ---
 
 <Base
   title="Products — TógBlocks"
-  description="Browse TógBlocks personalised brick name letters and door signs. 3D printed in Ireland, compatible with LEGO®."
+  description={`Browse TógBlocks personalised brick name letters${DOOR_SIGN_ENABLED ? ' and door signs' : ''}. 3D printed in Ireland, compatible with LEGO®.`}
   currentPage="/products"
 >
 
@@ -18,7 +19,7 @@ import Base from '../../layouts/Base.astro';
       </nav>
       <span class="eyebrow"><span class="stud-dot" style="color:var(--orange)" aria-hidden="true"></span> 3D Printed in Ireland</span>
       <h1>Our products</h1>
-      <p class="lead">Two ways to celebrate a name — both built brick by brick, shipped in 3 days.</p>
+      <p class="lead">{DOOR_SIGN_ENABLED ? 'Two ways to celebrate a name — both built' : 'Celebrate a name in chunky 3D letters — built'} brick by brick, shipped in 3 days.</p>
     </div>
   </section>
 
@@ -33,7 +34,7 @@ import Base from '../../layouts/Base.astro';
               alt="Rainbow 3D brick letters LUCA with LEGO minifigures on wooden surface"
               loading="lazy" decoding="async"
             />
-            <span class="pcc-badge">Most popular</span>
+            {DOOR_SIGN_ENABLED && <span class="pcc-badge">Most popular</span>}
           </a>
           <div class="pcc-body">
             <div>
@@ -60,6 +61,7 @@ import Base from '../../layouts/Base.astro';
           </div>
         </article>
 
+        {DOOR_SIGN_ENABLED && (
         <article class="product-catalog-card">
           <a href="/products/door-sign" class="pcc-media">
             <img
@@ -92,6 +94,7 @@ import Base from '../../layouts/Base.astro';
             </div>
           </div>
         </article>
+        )}
 
       </div>
     </div>

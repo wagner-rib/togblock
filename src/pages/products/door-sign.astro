@@ -2,6 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import ReviewGrid from '../../components/ReviewGrid.astro';
 import { getApprovedReviews, getRatingSummary } from '../../lib/reviews';
+import { DOOR_SIGN_ENABLED } from '../../lib/features.mjs';
+
+// Temporary redirect (302), so search engines keep the page for when it returns
+if (!DOOR_SIGN_ENABLED) return Astro.redirect('/products/brick-letters', 302);
 
 const PRODUCT_TYPE = 'door-sign';
 const [reviews, rating] = await Promise.all([

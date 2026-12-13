@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { DOOR_SIGN_ENABLED } from '../lib/features.mjs';
 import '@fontsource/russo-one/400.css'; // 3D preview's loading skeleton uses the letters' own typeface
 ---
 
@@ -30,7 +31,8 @@ import '@fontsource/russo-one/400.css'; // 3D preview's loading skeleton uses th
       <!-- card: tabs + builder -->
       <div class="bn-card">
 
-        <!-- tab header -->
+        <!-- tab header (only when there is more than one product to switch between) -->
+        {DOOR_SIGN_ENABLED && (
         <div class="bn-card__tabs" role="tablist" aria-label="Product type">
           <a href="/builder?product=letters" class="bn-tab" data-tab="letters"
              role="tab" aria-selected="true">
@@ -50,15 +52,18 @@ import '@fontsource/russo-one/400.css'; // 3D preview's loading skeleton uses th
             Door Sign
           </a>
         </div>
+        )}
 
         <!-- builder panels -->
         <div id="builder-letters" data-builder-panel="letters">
           <div data-name-builder data-initial="ADA"></div>
         </div>
 
+        {DOOR_SIGN_ENABLED && (
         <div id="builder-sign" data-builder-panel="sign" hidden>
           <div data-sign-builder-host data-initial="CHARLIE"></div>
         </div>
+        )}
 
       </div><!-- /bn-card -->
 
@@ -203,10 +208,10 @@ import '@fontsource/russo-one/400.css'; // 3D preview's loading skeleton uses th
     const signPanel    = document.getElementById('builder-sign');
     const tabs         = document.querySelectorAll<HTMLAnchorElement>('.bn-tab');
 
-    if (product === 'sign') {
+    if (product === 'sign' && signPanel) { // no panel while the door sign is hidden: letters stay up
       if (lettersPanel) lettersPanel.hidden = true;
-      if (signPanel)    signPanel.hidden = false;
-      const host = signPanel?.querySelector<HTMLElement>('[data-sign-builder-host]');
+      signPanel.hidden = false;
+      const host = signPanel.querySelector<HTMLElement>('[data-sign-builder-host]');
       if (host && !host.dataset.sbInit) {
         host.dataset.sbInit = '1';
         new DoorSignBuilder(host);

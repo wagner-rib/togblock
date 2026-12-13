@@ -17,6 +17,7 @@ import '../styles/product.css';
 import '../styles/home.css';
 import { getTokenFromRequest, getSession } from '../lib/auth';
 import { trackingIds } from '../lib/legal';
+import { DOOR_SIGN_ENABLED } from '../lib/features.mjs';
 
 interface Props {
   title: string;
@@ -93,7 +94,7 @@ const navItems = [
           "@type": "ImageObject",
           "url": "https://togblocks.com/logo.svg"
         },
-        "description": "Personalised 3D brick name letters and door signs, 3D printed in Ireland. Compatible with LEGO®.",
+        "description": `Personalised 3D brick name letters${DOOR_SIGN_ENABLED ? ' and door signs' : ''}, 3D printed in Ireland. Compatible with LEGO®.`,
         "address": {
           "@type": "PostalAddress",
           "addressCountry": "IE"
@@ -359,7 +360,7 @@ const navItems = [
           <ul>
             <li><a href="/products">All products</a></li>
             <li><a href="/products/brick-letters">Brick Name Letters</a></li>
-            <li><a href="/products/door-sign">Door / Room Sign</a></li>
+            {DOOR_SIGN_ENABLED && <li><a href="/products/door-sign">Door / Room Sign</a></li>}
             <li><a href="/cart">Basket</a></li>
           </ul>
         </div>
