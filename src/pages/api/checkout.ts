@@ -35,7 +35,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const { items, address, email } = body;
-  const notes = cleanText(body.notes, 1000);
+  let notes = cleanText(body.notes, 1000);
   const giftMessage = cleanText(body.giftMessage, 200);
 
   if (!items?.length || !address?.country || !email) {
@@ -56,11 +56,19 @@ export const POST: APIRoute = async ({ request }) => {
   const subtotal = prices.reduce((sum, p, i) => sum + p.unitPrice * items[i].quantity, 0);
   const region   = classifyCountry(address.country);
   const shipping = shippingCost(region, subtotal);
-  const total    = subtotal + shipping;
+  let total      = subtotal + shipping;
 
   // Get logged-in user if any
   const token = getTokenFromRequest(request);
   const user  = token ? await getSession(token) : null;
+
+  // Live payment checks: the one signed-in account named by TEST_PRICE_USER_ID pays €0.50
+  // (Stripe's EUR minimum) in total. Unset = off; nobody else is ever affected.
+  const testUserId = process.env.TEST_PRICE_USER_ID;
+  if (testUserId && user && String(user.id) === testUserId) {
+    total = 50;
+    notes = `TEST ORDER (€0.50) - DO NOT PRINT. ${notes ?? ''}`.trim();
+  }
 
   const stripe = getStripe();
 
