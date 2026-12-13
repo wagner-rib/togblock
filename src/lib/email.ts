@@ -136,6 +136,7 @@ export async function sendOrderConfirmation(data: OrderEmailData) {
 
   await transport.sendMail({
     from: FROM,
+    replyTo: 'togblocks@outlook.com',
     to: data.customerEmail,
     subject: `Your TógBlocks order ${ref} is confirmed! 🧱`,
     html,
@@ -212,6 +213,7 @@ export async function sendDispatchNotification(data: {
 
   await getTransport().sendMail({
     from: FROM,
+    replyTo: 'togblocks@outlook.com',
     to: data.customerEmail,
     subject: `Your order ${ref} is on its way! 📦`,
     html,
